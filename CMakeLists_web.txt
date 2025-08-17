@@ -1,0 +1,58 @@
+cmake_minimum_required(VERSION 3.10)
+project(PotholeWebServer)
+
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Find OpenCV package
+find_package(OpenCV REQUIRED)
+
+# Include directories
+include_directories(${OpenCV_INCLUDE_DIRS})
+
+# Download and include cpp-httplib
+include(FetchContent)
+FetchContent_Declare(
+    httplib
+    GIT_REPOSITORY https://github.com/yhirose/cpp-httplib.git
+    GIT_TAG v0.14.3
+)
+FetchContent_MakeAvailable(httplib)
+
+# Add executable
+add_executable(web_server web_server.cpp)
+
+# Link libraries
+target_link_libraries(web_server 
+    ${OpenCV_LIBS}
+    httplib::httplib
+)
+
+# Set compiler flags
+if(MSVC)
+    target_compile_options(web_server PRIVATE /W4)
+else()
+    target_compile_options(web_server PRIVATE -Wall -Wextra -O2)
+endif()
+
+# Set output directory
+set_target_properties(web_server PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+)
+
+# Print OpenCV information
+message(STATUS "OpenCV version: ${OpenCV_VERSION}")
+message(STATUS "OpenCV libraries: ${OpenCV_LIBS}")
+message(STATUS "OpenCV include path: ${OpenCV_INCLUDE_DIRS}")
+
+# Install targets
+install(TARGETS web_server
+    RUNTIME DESTINATION bin
+)
+
+# Copy OpenCV DLLs on Windows (if needed)
+if(WIN32)
+    file(GLOB OpenCV_DLLS "${OpenCV_DIR}/bin/*.dll")
+    install(FILES ${OpenCV_DLLS} DESTINATION bin)
+endif()
